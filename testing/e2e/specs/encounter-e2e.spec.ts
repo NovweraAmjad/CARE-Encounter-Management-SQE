@@ -174,6 +174,10 @@ test("create a patient encounter with keyboard validation correction", async ({
   }
   await page.keyboard.press("Enter");
   await expect(status).toHaveText(/In Progress/);
+  // The listbox closes with an animation; keyboard focus must return to the
+  // Status field before the next Tab (otherwise Tab starts from the wrong place).
+  await expect(page.getByRole("listbox")).toBeHidden();
+  await expect(status).toBeFocused();
 
   const requestsBeforeRejectedSubmit = createRequests.length;
   await tabTo(page, submit);
